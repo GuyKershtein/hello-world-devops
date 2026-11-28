@@ -26,8 +26,8 @@ GitHub ──► Jenkins ──► Docker build ──► Tag ──► Trivy sc
 | stage | 2 | `v1-rc` | 30082 |
 | prod | 3 | `v1` | 30083 |
 
-> Before starting, replace `kershteinguy` (Jenkinsfile, k8s/, helm values) and
-> `YOUR_GITHUB_USER` (argocd/*.yaml) with your own names.
+> If you fork this repo, replace `kershteinguy` (Jenkinsfile, k8s/, helm values) and
+> `GuyKershtein` (argocd/*.yaml) with your own Docker Hub / GitHub names.
 
 ## Prerequisites
 

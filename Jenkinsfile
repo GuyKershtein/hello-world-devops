@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKERHUB_USER = 'kershteinguy'          // <-- change me
+        DOCKERHUB_USER = 'kershteinguy'          
         IMAGE_NAME     = "${DOCKERHUB_USER}/hello-world"
         IMAGE_TAG      = "v${BUILD_NUMBER}"
         DOCKERHUB_CREDS = credentials('dockerhub-creds') // Jenkins "Username with password" credential
