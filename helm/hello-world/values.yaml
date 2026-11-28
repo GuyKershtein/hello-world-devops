@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: YOUR_DOCKERHUB_USER/hello-world
+  repository: kershteinguy/hello-world
   tag: v1
   pullPolicy: IfNotPresent
 

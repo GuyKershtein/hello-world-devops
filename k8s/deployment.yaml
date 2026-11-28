@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: hello-world
-          image: YOUR_DOCKERHUB_USER/hello-world:v1
+          image: kershteinguy/hello-world:v1
           ports:
             - containerPort: 5000
           readinessProbe:
