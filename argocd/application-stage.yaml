@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/YOUR_GITHUB_USER/hello-world-devops.git
+    repoURL: https://github.com/GuyKershtein/hello-world-devops.git
     targetRevision: main
     path: helm/hello-world
     helm:
