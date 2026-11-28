@@ -1,0 +1,5 @@
+replicaCount: 3
+image:
+  tag: v1
+service:
+  nodePort: 30083
