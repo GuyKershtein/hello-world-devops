@@ -110,7 +110,20 @@ kubectl get rollout hello-world -w                                # watch the st
 kubectl get rs -l app=hello-world                                 # old vs new ReplicaSet
 ```
 With Argo CD, change `image.tag` in `environments/<env>/values.yaml`, push, and the canary runs automatically.
-Optional: install the `kubectl argo rollouts` plugin for `get rollout --watch` and `dashboard`.
+#### `kubectl argo rollouts` plugin (optional, recommended)
+```bash
+# install
+curl -sSfL -o ~/.local/bin/kubectl-argo-rollouts \
+  https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
+chmod +x ~/.local/bin/kubectl-argo-rollouts      # ~/.local/bin must be on your PATH
+
+# use
+kubectl argo rollouts get rollout hello-world -n stage --watch   # live tree of ReplicaSets/pods
+kubectl argo rollouts list rollouts -A                           # all rollouts
+kubectl argo rollouts dashboard                                  # web UI at http://localhost:3100
+kubectl argo rollouts promote hello-world -n stage               # skip/approve a pause
+kubectl argo rollouts abort hello-world -n stage                 # stop a bad canary and roll back
+```
 
 ### Access the app
 `http://<node-ip>:<nodePort>` (30080 plain/Helm default; 30081/30082/30083 for dev/stage/prod).
@@ -125,7 +138,7 @@ On k3s the node IP is the VM IP. On kind use `kubectl port-forward svc/hello-wor
 | Trivy fails the build | Update the base image / dependencies, or relax `--severity` in the Jenkinsfile |
 | `denied: requested access to the resource is denied` on push | Check `dockerhub-creds` and that the image name starts with your Docker Hub user |
 | Pod `ImagePullBackOff` | Image tag doesn't exist on Docker Hub (e.g. `dev-latest`/`v1-rc` must be pushed), or wrong repo name |
-| Rollout stuck `Paused` | A `pause: {}` step waits for manual promotion (`kubectl argo rollouts promote hello-world`, needs the plugin); or give the pause a duration |
+| Rollout stuck `Paused` | A `pause: {}` step waits for manual promotion (`kubectl argo rollouts promote hello-world -n <env>`, needs the plugin); or give the pause a duration |
 | `no matches for kind "Rollout"` | Argo Rollouts CRDs missing; install Argo Rollouts first (see Prerequisites) |
 | Pod `CrashLoopBackOff` | `kubectl logs <pod> --previous`; `kubectl describe pod <pod>` |
 | NodePort unreachable | Check `kubectl get svc`, firewall for 30000-32767, correct node IP; kind needs port mapping or port-forward |
