@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: hello-world
-          image: kershteinguy/hello-world:v1
+          image: kershteinguy/hello-world:v2
           ports:
             - containerPort: 5000
           readinessProbe:
