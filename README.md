@@ -16,7 +16,7 @@ GitHub ──► Jenkins ──► Docker build ──► Tag ──► Trivy sc
 | `Dockerfile` | Container image (python-slim, gunicorn, non-root) |
 | `Jenkinsfile` | CI: Clone → Docker Build → Tag → Trivy Scan → Push |
 | `k8s/` | Plain manifests (2 replicas, NodePort 30080) |
-| `helm/hello-world/` | Same manifests as a Helm chart |
+| `helm/hello-world/` | Helm chart; the app runs as an **Argo Rollouts canary** (`templates/rollout.yaml`) |
 | `environments/{dev,stage,prod}/` | Per-environment values (replicas, image tag, nodePort) |
 | `argocd/` | Argo CD `Application`s with automated sync |
 
@@ -100,6 +100,18 @@ kubectl -n argocd get applications
 Argo CD syncs automatically (`prune` + `selfHeal`). To promote a release, edit
 `environments/<env>/values.yaml` (image tag / replicas), commit, push — Argo CD does the rest.
 
+### 4. Canary releases (Argo Rollouts)
+The Helm chart deploys a `Rollout` (not a `Deployment`). A new image tag is released in steps
+defined in `values.yaml` under `canary.steps` (25% -> pause 20s -> 50% -> pause 20s -> 100%).
+The plain `k8s/` manifests still use a regular Deployment.
+```bash
+helm upgrade hello-world helm/hello-world --set image.tag=v1-rc   # start a canary
+kubectl get rollout hello-world -w                                # watch the steps
+kubectl get rs -l app=hello-world                                 # old vs new ReplicaSet
+```
+With Argo CD, change `image.tag` in `environments/<env>/values.yaml`, push, and the canary runs automatically.
+Optional: install the `kubectl argo rollouts` plugin for `get rollout --watch` and `dashboard`.
+
 ### Access the app
 `http://<node-ip>:<nodePort>` (30080 plain/Helm default; 30081/30082/30083 for dev/stage/prod).
 On k3s the node IP is the VM IP. On kind use `kubectl port-forward svc/hello-world 8080:80`.
@@ -113,6 +125,8 @@ On k3s the node IP is the VM IP. On kind use `kubectl port-forward svc/hello-wor
 | Trivy fails the build | Update the base image / dependencies, or relax `--severity` in the Jenkinsfile |
 | `denied: requested access to the resource is denied` on push | Check `dockerhub-creds` and that the image name starts with your Docker Hub user |
 | Pod `ImagePullBackOff` | Image tag doesn't exist on Docker Hub (e.g. `dev-latest`/`v1-rc` must be pushed), or wrong repo name |
+| Rollout stuck `Paused` | A `pause: {}` step waits for manual promotion (`kubectl argo rollouts promote hello-world`, needs the plugin); or give the pause a duration |
+| `no matches for kind "Rollout"` | Argo Rollouts CRDs missing; install Argo Rollouts first (see Prerequisites) |
 | Pod `CrashLoopBackOff` | `kubectl logs <pod> --previous`; `kubectl describe pod <pod>` |
 | NodePort unreachable | Check `kubectl get svc`, firewall for 30000-32767, correct node IP; kind needs port mapping or port-forward |
 | NodePort already allocated | Two services use the same nodePort; envs use distinct ports for this reason |
