@@ -14,3 +14,13 @@ service:
 resources:
   requests: { cpu: 50m, memory: 64Mi }
   limits: { cpu: 200m, memory: 128Mi }
+
+# Canary rollout steps (Argo Rollouts). A pause with a duration auto-continues;
+# remove the duration (use `pause: {}` in the template) for manual promotion.
+canary:
+  steps:
+    - setWeight: 25
+    - pause: 20s
+    - setWeight: 50
+    - pause: 20s
+    - setWeight: 100
